@@ -372,7 +372,6 @@ function renderSite(){
     <div class="brand">${logo}<span>${esc(S.name)}</span></div>
     <button class="ib" data-a="openOrders" aria-label="طلباتي">🧾<span>طلباتي</span></button>
     <button class="ib" data-a="openCart" aria-label="السلة">🛒<span>السلة</span>${n?`<b>${n}</b>`:""}</button>
-    <button class="ib" data-a="openAdmin" aria-label="الإعدادات">⚙️</button>
   </div></header>
   <section class="hero${S.heroImg?" img":""}"><div class="kernel"></div><div class="wrap">
     <h1>${esc(S.name)}</h1>
@@ -388,7 +387,7 @@ function renderSite(){
     ${cats.length?cats.map(c=>`<section class="cat" data-cat="${esc(c)}"><h2>${esc(c)}</h2><div class="grid">${list.filter(m=>(m.cat||"عام")===c).map(rowHTML).join("")}</div></section>`).join(""):`<p class="empty">المنيو قيد التحديث.</p>`}
   </div></main>
   ${(rows.length||S.about)?`<section class="info"><div class="wrap"><h2>زورونا</h2><div class="irows">${rows.map(r=>`<div class="irow"><small>${r[0]}</small>${r[1]}</div>`).join("")}</div>${S.about?`<p class="about">${esc(S.about)}</p>`:""}</div></section>`:""}
-  <footer><div class="wrap"><span>${esc(S.footer||("© "+S.name))}</span><button data-a="openAdmin">لوحة الإعدادات</button></div></footer>
+  <footer><div class="wrap"><span>${esc(S.footer||("© "+S.name))}</span></div></footer>
   ${n?`<div class="cartbar"><div><b>${n}</b> ${n===1?"صنف":"أصناف"} · <b>${money(sub())}</b></div><button class="btn" data-a="openCart">عرض السلة</button></div>`:""}`;
 }
 function rowHTML(m){
@@ -529,7 +528,7 @@ const act = {
     }catch(e){console.error(e);toast("ما انرسل الطلب، جرّب مرة ثانية")}
   },
   openAdmin(){ui.admin=true;renderAdmin()},
-  closeAdmin(){ui.admin=false;renderAdmin()},
+  closeAdmin(){ui.admin=false;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);renderAdmin()},
   async login(){try{await api.login($("#lEmail")?.value.trim(),$("#lPass").value)}catch{toast(DEMO?"الرمز غلط":"الإيميل أو كلمة المرور غلط")}},
   logout(){api.logout()},
   tab(d){ui.tab=d.t;renderTab()},
@@ -620,6 +619,7 @@ api.onAuth(ok=>{
 });
 
 if(location.hash==="#admin"){ui.admin=true}
+addEventListener("hashchange",()=>{if(location.hash==="#admin"){ui.admin=true;renderAdmin()}});
 applyTheme();renderSite();renderAdmin();
 </script>
 </body>
