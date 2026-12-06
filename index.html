@@ -108,24 +108,33 @@ body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 @media (prefers-reduced-motion:reduce){#ofx *,#ofx{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}#ofx .liq{transform:none}}
 .pour{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 18%,var(--card)),var(--card));padding:0}
 .pour svg{width:100%;height:100%;overflow:visible}
-.pour .pl{fill:var(--coffee,#6b4226)}
-.pour .lq{transform:translateY(14px);animation:pLiq 3.8s ease-in-out infinite}
-.pour .pit{transform-box:view-box;transform-origin:22px 17px;animation:pTilt 3.8s ease-in-out infinite}
-.pour .stm{fill:none;stroke:var(--coffee,#6b4226);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:34;stroke-dashoffset:34;animation:pStream 3.8s ease-in-out infinite}
-.pour .stp{fill:var(--coffee,#6b4226);opacity:0;animation:pDrop 3.8s ease-in-out infinite}
+.pour .lq{transform:translateY(14px);animation:pLiq 3.8s cubic-bezier(.45,.05,.35,1) infinite}
+.pour .pit{transform-box:view-box;transform-origin:22px 17px;animation:pTilt 3.8s cubic-bezier(.45,.05,.35,1) infinite}
+.pour .stm{fill:none;stroke:url(#pgs);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:34;stroke-dashoffset:34;animation:pStream 3.8s ease-in-out infinite}
+.pour .sth{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:.7;stroke-linecap:round;stroke-dasharray:34;stroke-dashoffset:34;animation:pStream 3.8s ease-in-out infinite}
+.pour .stp{fill:#6b4226;opacity:0;animation:pDrop 3.8s ease-in-out infinite}
+.pour .stp2{fill:#6b4226;opacity:0;animation:pDrop 3.8s .15s ease-in-out infinite}
+.pour .cr{fill:#b98651;opacity:0;animation:pCrema 3.8s ease-in-out infinite}
+.pour .rip{fill:none;stroke:#c8955c;stroke-width:.6;opacity:0;transform-box:fill-box;transform-origin:center;animation:pRip 3.8s ease-out infinite}
+.pour .csh{fill:#000;opacity:.18}
+.pour .cupb{stroke:var(--main);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .pour .cupo{fill:none;stroke:var(--main);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
-.pour .pito{fill:var(--main);opacity:.9}
-@keyframes pTilt{0%,14%{transform:rotate(0)}32%,74%{transform:rotate(-30deg)}88%,100%{transform:rotate(0)}}
+.pour .pito{fill:var(--main);opacity:.95}
+.pour .pith{fill:#fff;opacity:.28}
+.pour .cuph{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;opacity:.7}
+@keyframes pTilt{0%,14%{transform:rotate(0)}32%,74%{transform:rotate(-34deg)}88%,100%{transform:rotate(0)}}
 @keyframes pStream{0%,30%{stroke-dashoffset:34;opacity:0}34%{opacity:1}60%{stroke-dashoffset:0;opacity:1}74%{stroke-dashoffset:0;opacity:0}76%,100%{stroke-dashoffset:34;opacity:0}}
 @keyframes pLiq{0%,30%{transform:translateY(14px)}72%,86%{transform:translateY(0)}94%,100%{transform:translateY(14px)}}
-@keyframes pDrop{0%,60%{opacity:0;transform:translateY(0)}66%{opacity:.9}84%{opacity:0;transform:translateY(8px)}100%{opacity:0}}
+@keyframes pCrema{0%,30%{opacity:0}40%,80%{opacity:.85}92%,100%{opacity:0}}
+@keyframes pRip{0%,60%{opacity:0;transform:scale(.2)}66%{opacity:.7}84%,100%{opacity:0;transform:scale(1.9)}}
+@keyframes pDrop{0%,60%{opacity:0;transform:translate(0,0)}64%{opacity:.95}80%{opacity:.9;transform:translate(var(--dx,2px),9px)}88%,100%{opacity:0;transform:translate(var(--dx,2px),12px)}}
 .intro .mrow{animation:rowIn .7s var(--dl,0s) cubic-bezier(.2,.7,.2,1) both}
 .intro .mrow .mi p{animation:fadeUp .6s calc(var(--dl,0s) + .3s) ease both}
 .intro .mrow .thumb{animation:thumbIn .6s calc(var(--dl,0s) + .1s) cubic-bezier(.2,.8,.2,1) both}
 @keyframes rowIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes thumbIn{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.pour *,.intro .mrow,.intro .mrow *{animation:none!important}.pour .stm{opacity:0}.pour .lq{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.pour *,.intro .mrow,.intro .mrow *{animation:none!important}.pour .stm{opacity:0}.pour .lq{transform:translateY(0)}.pour .cr{opacity:.85}}
 .cats{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
 .cats button{white-space:nowrap;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--text);font-size:15px}
@@ -491,8 +500,10 @@ function renderSite(){
   <footer><div class="wrap"><span>${esc(S.footer||("© "+S.name))}</span></div></footer>
   ${n?`<div class="cartbar"><div><b>${n}</b> ${n===1?"صنف":"أصناف"} · <b>${money(sub())}</b></div><button class="btn" data-a="openCart">عرض السلة</button></div>`:""}`;
 }
+let pgK=0;
 function pourThumb(){
-  return `<div class="thumb pour" aria-hidden="true"><svg viewBox="0 0 72 72"><path class="cupo" d="M26 34h26v12c0 8-5.500 12-13 12s-13-4-13-12z"/><path class="cupo" d="M52 39h3a4.500 4.500 0 0 1 0 9h-3"/><path class="cupo" d="M20 59h38"/><clipPath id="pc"><path d="M26 34h26v12c0 8-5.500 12-13 12s-13-4-13-12z"/></clipPath><rect class="pl lq" x="24" y="34" width="30" height="26" clip-path="url(#pc)"/><path class="stm" d="M29 12 Q35 24 39 33"/><circle class="stp" cx="40" cy="36" r="1.6"/><g class="pit"><path class="pito" d="M5 17h17v13a7.500 7.500 0 0 1-17 0z"/><path class="pito" d="M22 17l7-5v9z"/><path class="cupo" d="M5 21H0.500"/><path class="cupo" d="M22 24q7 0 7 6"/></g></svg></div>`;
+  const k=++pgK, c='pc'+k;
+  return `<div class="thumb pour" aria-hidden="true"><svg viewBox="0 0 72 72"><defs><linearGradient id="pgc${k}" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f2ece3"/><stop offset="1" stop-color="#cdc3b5"/></linearGradient><linearGradient id="pgl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4226"/><stop offset=".6" stop-color="#3b2314"/><stop offset="1" stop-color="#1e0f06"/></linearGradient><linearGradient id="pgs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a34" stop-opacity=".5"/><stop offset="1" stop-color="#3b2314"/></linearGradient><clipPath id="${c}"><path d="M26 34h26v12c0 8-5.5 12-13 12s-13-4-13-12z"/></clipPath></defs><ellipse class="csh" cx="34" cy="70.5" rx="18" ry="2.2"/><path fill="url(#pgc${k})" class="cupb" d="M26 34h26v12c0 8-5.5 12-13 12s-13-4-13-12z"/><path class="cuph" d="M29 39v9c0 3 1.5 5 3 6"/><path class="cupo" d="M52 39h3a4.5 4.5 0 0 1 0 9h-3"/><path class="cupo" d="M20 59h38"/><g clip-path="url(#${c})"><g class="lq"><rect x="24" y="34" width="30" height="30" fill="url(#pgl${k})"/><ellipse class="cr" cx="39" cy="35" rx="14.5" ry="2.4"/></g></g><ellipse class="rip" cx="39" cy="35" rx="7" ry="1.6"/><path class="stm" stroke="url(#pgs${k})" d="M29 12 Q35 24 39 33"/><path class="sth" d="M29 12 Q35 24 39 33"/><circle class="stp" style="--dx:-3px" cx="37" cy="36" r="1.5"/><circle class="stp2" style="--dx:3px" cx="41" cy="37" r="1.1"/><g class="pit"><path class="pito" d="M5 17h17v13a7.5 7.5 0 0 1-17 0z"/><path class="pito" d="M22 17l7-5v9z"/><path class="pith" d="M8 20h3.5v10a5 5 0 0 1-3.5 0z"/><path class="cupo" d="M5 21H0.5"/><path class="cupo" d="M22 24q7 0 7 6"/></g></svg></div>`;
 }
 function rowHTML(m){
   const q=cart[m.id]||0;
