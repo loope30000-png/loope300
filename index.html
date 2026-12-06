@@ -290,7 +290,15 @@ const money = n => `${+(+n).toFixed(2)} ${esc(S.currency)}`;
 const fmt = v => {const d=v?.toDate?v.toDate():v?new Date(v):null;return d?d.toLocaleString("ar-SA",{dateStyle:"short",timeStyle:"short"}):""};
 let tt; function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
 function lum(h){const n=parseInt(String(h).slice(1),16)||0;return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255}
-function resizeImg(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/webp",.82))};i.onerror=rej;i.src=u})}
+function resizeImg(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{
+  const LIM=230000;let m=max,out="";
+  for(let t=0;t<7;t++){
+    const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    for(const q of [.78,.66,.54,.42]){out=c.toDataURL("image/jpeg",q);if(out.length<=LIM)break}
+    if(out.length<=LIM)break;m=Math.round(m*.8);
+  }
+  URL.revokeObjectURL(u);res(out)};i.onerror=rej;i.src=u})}
 
 /* ---------- طبقة البيانات: تجربة محلية أو Firebase ---------- */
 let api;
@@ -564,7 +572,7 @@ const act = {
   tab(d){ui.tab=d.t;renderTab()},
   async saveTab(){
     try{await api.saveSettings(collect($("#tabc")));toast("تم الحفظ ✓")}
-    catch(e){console.error(e);toast("ما انحفظ. تأكد من الصلاحيات أو صغّر الصور")}
+    catch(e){console.error(e);const big=/exceed|size|1048576|too large|invalid-argument/i.test((e&&(e.code+" "+e.message))||"");toast(big?"حجم الصور كبير. أعد رفع الصور (الغلاف والشعار والخلفية) ثم احفظ":"ما انحفظ. تأكد من تسجيل الدخول والصلاحيات")}
   },
   rmimg(d,b){const box=b.closest(".imgf");box.querySelector("input[data-k]").value="";box.querySelector(".pv").textContent="—"},
   newItem(){ui.edit="new";ui.modal="item";renderModal()},
