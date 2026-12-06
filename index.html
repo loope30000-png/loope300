@@ -84,7 +84,8 @@ body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 @media (prefers-reduced-motion:reduce){#welcome,#welcome *,#welcome::after{animation:none!important}}
 #ofx{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--onmain);background:radial-gradient(110% 70% at 50% 40%,color-mix(in srgb,var(--accent) 22%,var(--main)) 0%,var(--main) 65%);overflow:hidden;animation:wIn .35s ease both;pointer-events:none}
 #ofx.out{opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .55s ease}
-#ofx .stage{position:relative;width:min(70vw,270px);aspect-ratio:1}
+#ofx .ofxv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;z-index:0;pointer-events:none}
+#ofx .stage{position:relative;z-index:1;width:min(70vw,270px);aspect-ratio:1}
 #ofx .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:ofxRing 2.2s .1s ease-out infinite}
 #ofx .ring+.ring{animation-delay:1.1s}
 #ofx .fx{position:absolute;inset:8%;width:84%;height:84%;overflow:visible}
@@ -95,10 +96,13 @@ body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #ofx .stm:nth-of-type(3){animation-delay:2.8s}
 #ofx .bean{position:absolute;left:50%;top:50%;margin:-10px 0 0 -7px;width:15px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));box-shadow:inset -2px -3px 0 rgba(0,0,0,.18);opacity:0;animation:ofxBean 1.6s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
 #ofx .bean:after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:2px;margin-left:-1px;background:rgba(0,0,0,.25);border-radius:2px}
-#ofx .txt{text-align:center;display:flex;flex-direction:column;gap:6px}
+#ofx .txt{text-align:center;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 #ofx .t1{font-family:var(--fh);font-weight:700;font-size:clamp(24px,7vw,34px);line-height:1.3;opacity:0;filter:blur(6px);animation:ofxIn .8s 2.1s ease forwards}
 #ofx .t2{font-size:clamp(14px,4vw,17px);color:var(--accent);letter-spacing:.2px;opacity:0;filter:blur(4px);animation:ofxIn .8s 2.45s ease forwards}
-#ofx .bar{position:absolute;bottom:0;left:0;height:3px;width:0;background:var(--accent);animation:wBar 3s linear forwards}
+#ofx .bar{position:absolute;bottom:0;left:0;height:3px;width:0;background:var(--accent);z-index:2;animation:wBar 3s linear forwards}
+.vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;margin:18px 0 22px;box-shadow:0 14px 34px -18px rgba(0,0,0,.45);background:var(--card)}
+.vbox.tall{aspect-ratio:9/12;max-width:300px;margin:0 auto 16px}
+.vbox video{width:100%;height:100%;object-fit:cover;display:block}
 @keyframes ofxRing{0%{transform:scale(.7);opacity:.6}100%{transform:scale(1.25);opacity:0}}
 @keyframes ofxDraw{to{stroke-dashoffset:0}}
 @keyframes ofxFill{to{transform:translateY(0)}}
@@ -494,6 +498,7 @@ function renderSite(){
   </div></section>
   ${cats.length?`<nav class="cats"><div class="wrap">${cats.map(c=>`<button data-a="goto" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></nav>`:""}
   <main class="menu" id="menu"><div class="wrap">
+    <div class="vbox"><video src="videos/coffee-latte.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
     ${cats.length?cats.map(c=>`<section class="cat" data-cat="${esc(c)}"><h2>${esc(c)}</h2><div class="grid">${list.filter(m=>(m.cat||"عام")===c).map(rowHTML).join("")}</div></section>`).join(""):`<p class="empty">المنيو قيد التحديث.</p>`}
   </div></main>
   ${(rows.length||S.about)?`<section class="info"><div class="wrap"><h2>زورونا</h2><div class="irows">${rows.map(r=>`<div class="irow"><small>${r[0]}</small>${r[1]}</div>`).join("")}</div>${S.about?`<p class="about">${esc(S.about)}</p>`:""}</div></section>`:""}
@@ -538,7 +543,7 @@ function myOrdersHTML(){
 }
 function thanksHTML(){
   const t=ui.thanks||{};
-  return head("تم استلام الطلب")+`<p style="margin:8px 0 16px">${esc(S.thanks)}</p>`+
+  return `<div class="vbox tall"><video src="videos/coffee-drink.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>`+head("تم استلام الطلب")+`<p style="margin:8px 0 16px">${esc(S.thanks)}</p>`+
    (t.wa?`<a class="btn full" style="margin-bottom:10px" href="${esc(t.wa)}" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>`:"")+
    `<button class="btn dark full" data-a="openOrders">تابع حالة طلبي</button>`;
 }
@@ -734,7 +739,7 @@ function orderFx(){
     const d=document.createElement("div");d.id="ofx";
     const beans=[[-170,-90,"-92px","-44px",-20,"0s"],[170,-100,"90px","-50px",25,".15s"],[-175,60,"-96px","30px",15,".3s"],[175,70,"98px","36px",-30,".45s"],[0,-175,"0px","-102px",10,".6s"]]
       .map(([x,y,tx,ty,r,dl])=>`<i class="bean" style="--x:${x}px;--y:${y}px;--tx:${tx};--ty:${ty};--r:${r}deg;--d:${dl}"></i>`).join("");
-    d.innerHTML=`<div class="stage"><i class="ring"></i><i class="ring"></i>${beans}<svg class="fx" viewBox="0 0 100 100" aria-hidden="true">
+    d.innerHTML=`<video class="ofxv" src="videos/coffee-pour.mp4" autoplay muted loop playsinline aria-hidden="true"></video><div class="stage"><i class="ring"></i><i class="ring"></i>${beans}<svg class="fx" viewBox="0 0 100 100" aria-hidden="true">
       <path class="stm" d="M38 24c-4 4 4 7 0 12"/><path class="stm" d="M50 20c-4 4 4 7 0 12"/><path class="stm" d="M62 24c-4 4 4 7 0 12"/>
       <clipPath id="ofxclip"><path d="M24 44h44v16c0 13-9.800 22-22 22S24 73 24 60z"/></clipPath>
       <path class="liq" clip-path="url(#ofxclip)" d="M0 44h100v60H0z"/>
