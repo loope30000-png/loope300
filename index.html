@@ -190,7 +190,7 @@ const DEFAULTS = {
   phone:"", whatsapp:"", address:"", mapLink:"", hours:"يومياً من 8 صباحاً إلى 12 منتصف الليل", instagram:"", telegram:"",
   about:"فيستاشيون محل قهوة صغير يحب الفستق والقهوة المختصة. نختار حبوبنا بعناية ونحضّر كل كوب عند الطلب.",
   footer:"",
-  acceptOrders:true, closedMsg:"نستقبل الطلبات خلال ساعات العمل فقط.",
+  acceptOrders:true, openLabel:"نستقبل الطلبات الآن", closedLabel:"الطلبات متوقفة حالياً", closedMsg:"نستقبل الطلبات خلال ساعات العمل فقط.",
   dineIn:true, takeaway:true, tax:0, minOrder:0, currency:"ريال", waOrder:false,
   thanks:"وصلنا طلبك، وبنجهزه لك بإذن الله.", pin:"1234"
 };
@@ -244,6 +244,8 @@ const F_INFO = [
 ];
 const F_OPTS = [
   {k:"acceptOrders",l:"استقبال الطلبات شغّال",t:"check"},
+  {k:"openLabel",l:"العبارة اللي تظهر في الواجهة لما الطلبات شغّالة (اتركها فاضية لإخفائها)",t:"text"},
+  {k:"closedLabel",l:"العبارة اللي تظهر لما الطلبات متوقفة (اتركها فاضية لإخفائها)",t:"text"},
   {k:"closedMsg",l:"رسالة إيقاف الطلبات",t:"text"},
   {k:"dineIn",l:"السماح بالطلب داخل المحل",t:"check"},
   {k:"takeaway",l:"السماح بالطلب السفري",t:"check"},
@@ -388,7 +390,7 @@ function renderSite(){
     ${S.heroText?`<p class="txt">${esc(S.heroText)}</p>`:""}
     <div class="cta">
       <a class="btn" href="#menu">اطلب الآن</a>
-      <span class="pill${S.acceptOrders?"":" off"}"><i></i>${S.acceptOrders?"نستقبل الطلبات الآن":"الطلبات متوقفة حالياً"}</span>
+      ${(S.acceptOrders?S.openLabel:S.closedLabel)?`<span class="pill${S.acceptOrders?"":" off"}"><i></i>${esc(S.acceptOrders?S.openLabel:S.closedLabel)}</span>`:""}
     </div>
   </div></section>
   ${cats.length?`<nav class="cats"><div class="wrap">${cats.map(c=>`<button data-a="goto" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></nav>`:""}
