@@ -106,6 +106,26 @@ body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 @keyframes ofxBean{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4)}60%{opacity:1}100%{opacity:.95;transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r) + 140deg)) scale(1)}}
 @keyframes ofxIn{to{opacity:1;filter:none}}
 @media (prefers-reduced-motion:reduce){#ofx *,#ofx{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}#ofx .liq{transform:none}}
+.pour{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 18%,var(--card)),var(--card));padding:0}
+.pour svg{width:100%;height:100%;overflow:visible}
+.pour .pl{fill:var(--coffee,#6b4226)}
+.pour .lq{transform:translateY(14px);animation:pLiq 3.8s ease-in-out infinite}
+.pour .pit{transform-box:view-box;transform-origin:22px 17px;animation:pTilt 3.8s ease-in-out infinite}
+.pour .stm{fill:none;stroke:var(--coffee,#6b4226);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:34;stroke-dashoffset:34;animation:pStream 3.8s ease-in-out infinite}
+.pour .stp{fill:var(--coffee,#6b4226);opacity:0;animation:pDrop 3.8s ease-in-out infinite}
+.pour .cupo{fill:none;stroke:var(--main);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.pour .pito{fill:var(--main);opacity:.9}
+@keyframes pTilt{0%,14%{transform:rotate(0)}32%,74%{transform:rotate(-30deg)}88%,100%{transform:rotate(0)}}
+@keyframes pStream{0%,30%{stroke-dashoffset:34;opacity:0}34%{opacity:1}60%{stroke-dashoffset:0;opacity:1}74%{stroke-dashoffset:0;opacity:0}76%,100%{stroke-dashoffset:34;opacity:0}}
+@keyframes pLiq{0%,30%{transform:translateY(14px)}72%,86%{transform:translateY(0)}94%,100%{transform:translateY(14px)}}
+@keyframes pDrop{0%,60%{opacity:0;transform:translateY(0)}66%{opacity:.9}84%{opacity:0;transform:translateY(8px)}100%{opacity:0}}
+.intro .mrow{animation:rowIn .7s var(--dl,0s) cubic-bezier(.2,.7,.2,1) both}
+.intro .mrow .mi p{animation:fadeUp .6s calc(var(--dl,0s) + .3s) ease both}
+.intro .mrow .thumb{animation:thumbIn .6s calc(var(--dl,0s) + .1s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes rowIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes thumbIn{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pour *,.intro .mrow,.intro .mrow *{animation:none!important}.pour .stm{opacity:0}.pour .lq{transform:translateY(0)}}
 .cats{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
 .cats button{white-space:nowrap;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--text);font-size:15px}
@@ -471,10 +491,14 @@ function renderSite(){
   <footer><div class="wrap"><span>${esc(S.footer||("© "+S.name))}</span></div></footer>
   ${n?`<div class="cartbar"><div><b>${n}</b> ${n===1?"صنف":"أصناف"} · <b>${money(sub())}</b></div><button class="btn" data-a="openCart">عرض السلة</button></div>`:""}`;
 }
+function pourThumb(){
+  return `<div class="thumb pour" aria-hidden="true"><svg viewBox="0 0 72 72"><path class="cupo" d="M26 34h26v12c0 8-5.500 12-13 12s-13-4-13-12z"/><path class="cupo" d="M52 39h3a4.500 4.500 0 0 1 0 9h-3"/><path class="cupo" d="M20 59h38"/><clipPath id="pc"><path d="M26 34h26v12c0 8-5.500 12-13 12s-13-4-13-12z"/></clipPath><rect class="pl lq" x="24" y="34" width="30" height="26" clip-path="url(#pc)"/><path class="stm" d="M29 12 Q35 24 39 33"/><circle class="stp" cx="40" cy="36" r="1.6"/><g class="pit"><path class="pito" d="M5 17h17v13a7.500 7.500 0 0 1-17 0z"/><path class="pito" d="M22 17l7-5v9z"/><path class="cupo" d="M5 21H0.500"/><path class="cupo" d="M22 24q7 0 7 6"/></g></svg></div>`;
+}
 function rowHTML(m){
   const q=cart[m.id]||0;
-  const th=m.img?`<div class="thumb"><img src="${esc(m.img)}" alt="" loading="lazy"></div>`:(m.emoji?`<div class="thumb">${esc(m.emoji)}</div>`:"");
-  return `<div class="mrow">${th}<div class="mi"><div class="mt"><b>${esc(m.name)}</b>${m.badge?`<span class="bdg">${esc(m.badge)}</span>`:""}<span class="lead"></span><span class="pr">${money(m.price)}</span></div>${m.desc?`<p>${esc(m.desc)}</p>`:""}</div>
+  const th=m.img?`<div class="thumb"><img src="${esc(m.img)}" alt="" loading="lazy"></div>`:pourThumb();
+  const dl=(String(m.id||m.name).split("").reduce((a,c)=>a+c.charCodeAt(0),0)%9)*0.32;
+  return `<div class="mrow" style="--dl:${dl.toFixed(2)}s">${th}<div class="mi"><div class="mt"><b>${esc(m.name)}</b>${m.badge?`<span class="bdg">${esc(m.badge)}</span>`:""}<span class="lead"></span><span class="pr">${money(m.price)}</span></div>${m.desc?`<p>${esc(m.desc)}</p>`:""}</div>
   ${q?`<div class="step"><button data-a="qty" data-id="${m.id}" data-d="-1" aria-label="إنقاص">−</button><b>${q}</b><button data-a="qty" data-id="${m.id}" data-d="1" aria-label="زيادة">+</button></div>`:`<button class="addb" data-a="qty" data-id="${m.id}" data-d="1" aria-label="أضف ${esc(m.name)}">+</button>`}</div>`;
 }
 
@@ -522,8 +546,9 @@ function renderModal(){
   Object.entries(keep).forEach(([id,v])=>{const e=m.querySelector("#"+id);if(e)e.value=v});
   m.querySelector(".sheet").scrollTop=top;
 }
+function startIntro(){document.body.classList.add("intro");setTimeout(()=>document.body.classList.remove("intro"),4200)}
 function showWelcome(){
-  if(location.hash==="#admin"||S.welcomeOn===false||S.welcomeOn==="false")return;
+  if(location.hash==="#admin"||S.welcomeOn===false||S.welcomeOn==="false"){startIntro();return}
   const w=document.createElement("div");w.id="welcome";
   const txt=String(S.welcomeText||"").trim()||("أهلاً بك في "+(S.name||""));
   const parts=txt.split(/\.{2,}|…|\n/).map(x=>x.trim()).filter(Boolean);
@@ -532,7 +557,7 @@ function showWelcome(){
   const cup='<svg class="wcup" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="st st1" d="M24 8c-3.500 3.500 3.500 5.500 0 10"/><path class="st st2" d="M32 5c-3.500 3.500 3.500 5.500 0 11"/><path class="st st3" d="M40 8c-3.500 3.500 3.500 5.500 0 10"/><path d="M11 26h35v11c0 9.500-7.500 16-17.500 16S11 46.500 11 37z"/><path d="M46 30h3.500a6 6 0 0 1 0 13H45"/><path d="M8 58h42"/></svg>';
   w.innerHTML=`<div class="wbox"><div class="wtxt"><div class="w1">${esc(l1)}</div>${l2?`<div class="w2">${esc(l2)}</div>`:""}<div class="wline"></div></div>${cup}</div>`;
   document.body.appendChild(w);
-  const close=()=>{if(!w.isConnected||w.classList.contains("out"))return;w.classList.add("out");
+  const close=()=>{if(!w.isConnected||w.classList.contains("out"))return;w.classList.add("out");startIntro();
     const a=document.getElementById("app");if(a)a.style.animation="appIn .9s ease both";
     setTimeout(()=>w.remove(),750)};
   w.addEventListener("click",close);setTimeout(close,2900);
