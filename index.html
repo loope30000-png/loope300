@@ -61,6 +61,8 @@ a{color:inherit}
 .pill.off i{background:#e0786c}
 
 /* المنيو */
+body.hasbg::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--bgimg) center/cover no-repeat}
+body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:var(--bgop,.85);pointer-events:none}
 .cats{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
 .cats button{white-space:nowrap;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--text);font-size:15px}
@@ -189,7 +191,7 @@ const DEMO = firebaseConfig.apiKey === "YOUR_API_KEY";
 /* ---------- القيم الافتراضية (كلها تتعدل من لوحة الإعدادات) ---------- */
 const DEFAULTS = {
   name:"فيستاشيون", tagline:"قهوة مختصة بنكهة الفستق", heroText:"نحمّص، نطحن، ونقدّم لك كوب اليوم طازجاً.",
-  logoEmoji:"🌿", logoImg:"", heroImg:"", heroDim:74, heroHide:false,
+  logoEmoji:"🌿", logoImg:"", heroImg:"", heroDim:74, heroHide:false, bgImg:"", bgOp:85,
   main:"#2f4a22", accent:"#a8c97f", hi:"#a5486b", bg:"#f2f6e8", text:"#1f2a17",
   font:"kufi", radius:16, dark:false,
   phone:"", whatsapp:"", address:"", mapLink:"", hours:"يومياً من 8 صباحاً إلى 12 منتصف الليل", instagram:"", telegram:"",
@@ -233,6 +235,8 @@ const F_LOOK = [
   {k:"accent",l:"لون الفستق (الاسم والأزرار)",t:"color"},
   {k:"hi",l:"لون الشارات",t:"color"},
   {k:"bg",l:"لون الخلفية",t:"color"},
+  {k:"bgImg",l:"صورة خلف المنيو (اختياري)",t:"image",max:900},
+  {k:"bgOp",l:"قوة الغطاء فوق الصورة (كل ما زاد صارت الصورة أخف والمنيو أوضح)",t:"select",o:[[95,"خفيفة جداً (المنيو واضح جداً)"],[85,"خفيفة (مناسبة للقراءة)"],[72,"متوسطة"],[58,"الصورة واضحة أكثر"]]},
   {k:"text",l:"لون النص",t:"color"},
   {k:"font",l:"الخط",t:"select",o:Object.entries(FONTS).map(([v,f])=>[v,f.n])},
   {k:"radius",l:"استدارة الزوايا",t:"select",o:[[0,"حادة"],[8,"خفيفة"],[16,"متوسطة"],[28,"كبيرة"]]},
@@ -364,6 +368,9 @@ function applyTheme(){
   r.setProperty("--r",(parseInt(S.radius)||0)+"px");
   r.setProperty("--fh",`'${f.h}',system-ui,sans-serif`); r.setProperty("--fb",`'${f.b}',system-ui,sans-serif`);
   {const hd=(S.heroDim===undefined||S.heroDim===""||isNaN(+S.heroDim))?74:+S.heroDim;r.setProperty("--herodim",hd/100)}
+  {const bo=(S.bgOp===undefined||S.bgOp===""||isNaN(+S.bgOp))?85:+S.bgOp;r.setProperty("--bgop",bo/100)}
+  r.setProperty("--bgimg",S.bgImg?`url("${String(S.bgImg).replace(/"/g,"%22")}")`:"none");
+  document.body.classList.toggle("hasbg",!!S.bgImg);
   r.setProperty("--hero",S.heroImg?`url("${String(S.heroImg).replace(/"/g,"%22")}")`:"none");
   document.body.classList.toggle("dark",d);
   document.title=S.name;
