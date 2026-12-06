@@ -63,6 +63,23 @@ a{color:inherit}
 /* المنيو */
 body.hasbg::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--bgimg) center/cover no-repeat}
 body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:var(--bgop,.85);pointer-events:none}
+#welcome{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--main) center/cover no-repeat;color:var(--onmain);text-align:center;padding:24px;transition:opacity .6s ease;cursor:pointer}
+#welcome.out{opacity:0;pointer-events:none}
+#welcome{animation:wIn .5s ease both}
+#welcome>:not(.wt){animation:wUp2 .9s .15s ease both}
+#welcome>:not(.wt):nth-child(2){animation-delay:.3s}
+#welcome>:not(.wt):nth-child(3){animation-delay:.45s}
+#welcome .wt{animation:wUp .9s .4s ease both}
+#welcome::after{content:"";position:absolute;right:0;bottom:0;height:3px;background:var(--accent);width:0;animation:wBar 2.6s linear forwards}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+@keyframes wUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes wUp2{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes wBar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#welcome,#welcome *,#welcome::after{animation:none!important}}
+#welcome h1{font-family:var(--fh);font-size:clamp(48px,14vw,120px);color:var(--accent);line-height:1.1}
+#welcome .logo{width:96px;height:96px}
+#welcome .logoe{font-size:64px}
+#welcome .wt{position:absolute;bottom:5%;left:0;right:0;margin:0 auto;width:max-content;max-width:90%;font-family:var(--fh);font-size:19px;background:var(--main);color:var(--onmain);padding:10px 22px;border-radius:24px;line-height:1.6}
 .cats{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
 .cats button{white-space:nowrap;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--text);font-size:15px}
@@ -191,7 +208,7 @@ const DEMO = firebaseConfig.apiKey === "YOUR_API_KEY";
 /* ---------- القيم الافتراضية (كلها تتعدل من لوحة الإعدادات) ---------- */
 const DEFAULTS = {
   name:"فيستاشيون", tagline:"قهوة مختصة بنكهة الفستق", heroText:"نحمّص، نطحن، ونقدّم لك كوب اليوم طازجاً.",
-  logoEmoji:"🌿", logoImg:"", heroImg:"", heroDim:74, heroHide:false, bgImg:"", bgOp:85,
+  logoEmoji:"🌿", logoImg:"", heroImg:"", heroDim:74, heroHide:false, bgImg:"", bgOp:85, welcomeOn:true, welcomeImg:"", welcomeText:"أهلاً بك في LOOPE.. كوبك الجاهز بانتظارك",
   main:"#2f4a22", accent:"#a8c97f", hi:"#a5486b", bg:"#f2f6e8", text:"#1f2a17",
   font:"kufi", radius:16, dark:false,
   phone:"", whatsapp:"", address:"", mapLink:"", hours:"يومياً من 8 صباحاً إلى 12 منتصف الليل", instagram:"", telegram:"",
@@ -238,6 +255,9 @@ const F_LOOK = [
   {k:"bgImg",l:"صورة خلف المنيو (اختياري)",t:"image",max:900},
   {k:"bgOp",l:"قوة الغطاء فوق الصورة (كل ما زاد صارت الصورة أخف والمنيو أوضح)",t:"select",o:[[95,"خفيفة جداً (المنيو واضح جداً)"],[85,"خفيفة (مناسبة للقراءة)"],[72,"متوسطة"],[58,"الصورة واضحة أكثر"]]},
   {k:"text",l:"لون النص",t:"color"},
+  {k:"welcomeOn",l:"إظهار شاشة ترحيب لما الزبون يدخل الموقع (مرة وحدة في كل زيارة)",t:"check"},
+  {k:"welcomeImg",l:"صورة شاشة الترحيب (إذا تركتها فاضية تستخدم صورة الغلاف، وإذا ما فيه غلاف تظهر الشعار والاسم)",t:"image",max:800},
+  {k:"welcomeText",l:"جملة الترحيب (اختياري)",t:"text"},
   {k:"font",l:"الخط",t:"select",o:Object.entries(FONTS).map(([v,f])=>[v,f.n])},
   {k:"radius",l:"استدارة الزوايا",t:"select",o:[[0,"حادة"],[8,"خفيفة"],[16,"متوسطة"],[28,"كبيرة"]]},
   {k:"dark",l:"الوضع الداكن",t:"check"}
@@ -476,9 +496,21 @@ function renderModal(){
   Object.entries(keep).forEach(([id,v])=>{const e=m.querySelector("#"+id);if(e)e.value=v});
   m.querySelector(".sheet").scrollTop=top;
 }
+function showWelcome(){
+  try{if(location.hash==="#admin"||sessionStorage.getItem("ps_w"))return;sessionStorage.setItem("ps_w","1")}catch{}
+  if(S.welcomeOn===false||S.welcomeOn==="false")return;
+  const img=S.welcomeImg||S.heroImg, w=document.createElement("div");w.id="welcome";
+  const logo=S.logoImg?`<img class="logo" src="${esc(S.logoImg)}" alt="">`:`<span class="logoe">${esc(S.logoEmoji)}</span>`;
+  if(img)w.style.backgroundImage=`url("${String(img).replace(/"/g,"%22")}")`;
+  w.innerHTML=(img?"":`${logo}<h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p>`)+(S.welcomeText?`<div class="wt">${esc(S.welcomeText)}</div>`:"");
+  document.body.appendChild(w);
+  const close=()=>{if(!w.isConnected||w.classList.contains("out"))return;w.classList.add("out");setTimeout(()=>w.remove(),700)};
+  w.addEventListener("click",close);setTimeout(close,2600);
+}
+let welcomed=false;
 let loaded={s:false,m:false};
 const isReady=()=>loaded.s&&loaded.m;
-function refresh(){if(!isReady())return;renderSite();if(ui.modal==="cart"||ui.modal==="orders")renderModal()}
+function refresh(){if(!isReady())return;if(!welcomed){welcomed=true;showWelcome()}renderSite();if(ui.modal==="cart"||ui.modal==="orders")renderModal()}
 
 /* ---------- حقول النماذج ---------- */
 function fld(f,v){
@@ -664,7 +696,7 @@ api.onAuth(ok=>{
 if(location.hash==="#admin"){ui.admin=true}
 addEventListener("hashchange",()=>{if(location.hash==="#admin"){ui.admin=true;renderAdmin()}});
 if(DEMO){loaded.s=loaded.m=true}
-if(isReady()){applyTheme();renderSite()}else{document.getElementById("app").innerHTML='<div style="min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#667460;background:#f2f6e8">...</div>';setTimeout(()=>{if(!isReady()){loaded.s=loaded.m=true;applyTheme();refresh()}},6000)}
+if(isReady()){applyTheme();renderSite();welcomed=true;showWelcome()}else{document.getElementById("app").innerHTML='<div style="min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#667460;background:#f2f6e8">...</div>';setTimeout(()=>{if(!isReady()){loaded.s=loaded.m=true;applyTheme();refresh()}},6000)}
 renderAdmin();
 </script>
 </body>
