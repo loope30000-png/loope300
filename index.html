@@ -452,7 +452,9 @@ function renderModal(){
   Object.entries(keep).forEach(([id,v])=>{const e=m.querySelector("#"+id);if(e)e.value=v});
   m.querySelector(".sheet").scrollTop=top;
 }
-function refresh(){renderSite();if(ui.modal==="cart"||ui.modal==="orders")renderModal()}
+let loaded={s:false,m:false};
+const isReady=()=>loaded.s&&loaded.m;
+function refresh(){if(!isReady())return;renderSite();if(ui.modal==="cart"||ui.modal==="orders")renderModal()}
 
 /* ---------- حقول النماذج ---------- */
 function fld(f,v){
@@ -605,9 +607,9 @@ myIds.forEach(watch);
 
 function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch{}}
 
-api.subSettings(s=>{S={...DEFAULTS,...s};applyTheme();refresh()});
+api.subSettings(s=>{S={...DEFAULTS,...s};loaded.s=true;applyTheme();refresh()});
 api.subMenu(m=>{
-  menu=m;
+  menu=m;loaded.m=true;
   const clean=Object.keys(cart).filter(id=>!menu.some(x=>x.id===id));
   if(menu.length&&clean.length){clean.forEach(id=>delete cart[id]);sv("ps_cart",cart)}
   refresh();
@@ -631,7 +633,9 @@ api.onAuth(ok=>{
 
 if(location.hash==="#admin"){ui.admin=true}
 addEventListener("hashchange",()=>{if(location.hash==="#admin"){ui.admin=true;renderAdmin()}});
-applyTheme();renderSite();renderAdmin();
+if(DEMO){loaded.s=loaded.m=true}
+if(isReady()){applyTheme();renderSite()}else{document.getElementById("app").innerHTML='<div style="min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#667460;background:#f2f6e8">...</div>';setTimeout(()=>{if(!isReady()){loaded.s=loaded.m=true;applyTheme();refresh()}},6000)}
+renderAdmin();
 </script>
 </body>
 </html>
