@@ -498,7 +498,7 @@ function renderSite(){
   </div></section>
   ${cats.length?`<nav class="cats"><div class="wrap">${cats.map(c=>`<button data-a="goto" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></nav>`:""}
   <main class="menu" id="menu"><div class="wrap">
-    <div class="vbox"><video src="videos/coffee-all.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+    <div class="vbox"><video src="videos/coffee-hero.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
     ${cats.length?cats.map(c=>`<section class="cat" data-cat="${esc(c)}"><h2>${esc(c)}</h2><div class="grid">${list.filter(m=>(m.cat||"عام")===c).map(rowHTML).join("")}</div></section>`).join(""):`<p class="empty">المنيو قيد التحديث.</p>`}
   </div></main>
   ${(rows.length||S.about)?`<section class="info"><div class="wrap"><h2>زورونا</h2><div class="irows">${rows.map(r=>`<div class="irow"><small>${r[0]}</small>${r[1]}</div>`).join("")}</div>${S.about?`<p class="about">${esc(S.about)}</p>`:""}</div></section>`:""}
