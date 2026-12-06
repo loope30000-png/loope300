@@ -498,7 +498,7 @@ function renderSite(){
   </div></section>
   ${cats.length?`<nav class="cats"><div class="wrap">${cats.map(c=>`<button data-a="goto" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></nav>`:""}
   <main class="menu" id="menu"><div class="wrap">
-    <div class="vbox"><video src="videos/coffee-hero.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+    <div class="vbox"><video src="videos/coffee-latte.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
     ${cats.length?cats.map(c=>`<section class="cat" data-cat="${esc(c)}"><h2>${esc(c)}</h2><div class="grid">${list.filter(m=>(m.cat||"عام")===c).map(rowHTML).join("")}</div></section>`).join(""):`<p class="empty">المنيو قيد التحديث.</p>`}
   </div></main>
   ${(rows.length||S.about)?`<section class="info"><div class="wrap"><h2>زورونا</h2><div class="irows">${rows.map(r=>`<div class="irow"><small>${r[0]}</small>${r[1]}</div>`).join("")}</div>${S.about?`<p class="about">${esc(S.about)}</p>`:""}</div></section>`:""}
@@ -543,7 +543,7 @@ function myOrdersHTML(){
 }
 function thanksHTML(){
   const t=ui.thanks||{};
-  return `<div class="vbox tall"><video src="videos/coffee-all.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>`+head("تم استلام الطلب")+`<p style="margin:8px 0 16px">${esc(S.thanks)}</p>`+
+  return `<div class="vbox tall"><video src="videos/coffee-drink.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>`+head("تم استلام الطلب")+`<p style="margin:8px 0 16px">${esc(S.thanks)}</p>`+
    (t.wa?`<a class="btn full" style="margin-bottom:10px" href="${esc(t.wa)}" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>`:"")+
    `<button class="btn dark full" data-a="openOrders">تابع حالة طلبي</button>`;
 }
@@ -739,7 +739,7 @@ function orderFx(){
     const d=document.createElement("div");d.id="ofx";
     const beans=[[-170,-90,"-92px","-44px",-20,"0s"],[170,-100,"90px","-50px",25,".15s"],[-175,60,"-96px","30px",15,".3s"],[175,70,"98px","36px",-30,".45s"],[0,-175,"0px","-102px",10,".6s"]]
       .map(([x,y,tx,ty,r,dl])=>`<i class="bean" style="--x:${x}px;--y:${y}px;--tx:${tx};--ty:${ty};--r:${r}deg;--d:${dl}"></i>`).join("");
-    d.innerHTML=`<video class="ofxv" src="videos/coffee-all.mp4" autoplay muted loop playsinline aria-hidden="true"></video><div class="stage"><i class="ring"></i><i class="ring"></i>${beans}<svg class="fx" viewBox="0 0 100 100" aria-hidden="true">
+    d.innerHTML=`<video class="ofxv" src="videos/coffee-drink.mp4" autoplay muted loop playsinline aria-hidden="true"></video><div class="stage"><i class="ring"></i><i class="ring"></i>${beans}<svg class="fx" viewBox="0 0 100 100" aria-hidden="true">
       <path class="stm" d="M38 24c-4 4 4 7 0 12"/><path class="stm" d="M50 20c-4 4 4 7 0 12"/><path class="stm" d="M62 24c-4 4 4 7 0 12"/>
       <clipPath id="ofxclip"><path d="M24 44h44v16c0 13-9.800 22-22 22S24 73 24 60z"/></clipPath>
       <path class="liq" clip-path="url(#ofxclip)" d="M0 44h100v60H0z"/>
