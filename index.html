@@ -181,7 +181,7 @@ const DEFAULTS = {
   logoEmoji:"🌿", logoImg:"", heroImg:"",
   main:"#2f4a22", accent:"#a8c97f", hi:"#a5486b", bg:"#f2f6e8", text:"#1f2a17",
   font:"kufi", radius:16, dark:false,
-  phone:"", whatsapp:"", address:"", mapLink:"", hours:"يومياً من 8 صباحاً إلى 12 منتصف الليل", instagram:"",
+  phone:"", whatsapp:"", address:"", mapLink:"", hours:"يومياً من 8 صباحاً إلى 12 منتصف الليل", instagram:"", telegram:"",
   about:"فيستاشيون محل قهوة صغير يحب الفستق والقهوة المختصة. نختار حبوبنا بعناية ونحضّر كل كوب عند الطلب.",
   footer:"",
   acceptOrders:true, closedMsg:"نستقبل الطلبات خلال ساعات العمل فقط.",
@@ -232,6 +232,7 @@ const F_INFO = [
   {k:"mapLink",l:"رابط الموقع على الخريطة",t:"text"},
   {k:"hours",l:"ساعات العمل",t:"text"},
   {k:"instagram",l:"حساب إنستغرام",t:"text"},
+  {k:"telegram",l:"حساب تلقرام (اسم المستخدم بدون @، مثال: pistachion)",t:"text"},
   {k:"about",l:"نبذة عن المحل",t:"area"},
   {k:"footer",l:"نص أسفل الصفحة",t:"text"}
 ];
@@ -365,6 +366,8 @@ function renderSite(){
   if(S.address)rows.push(["العنوان",map?`<a href="${esc(map)}" target="_blank" rel="noopener">${esc(S.address)}</a>`:esc(S.address)]);
   if(tel)rows.push(["الجوال",`<a href="tel:${esc(tel)}">${esc(S.phone)}</a>`]);
   if(wa)rows.push(["واتساب",`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">راسلنا</a>`]);
+  const tg=String(S.telegram||"").trim().replace(/^@/,"").replace(/^https?:\/\/(t\.me|telegram\.me)\//,"").replace(/[\/?].*$/,"");
+  if(tg)rows.push(["تلقرام",`<a href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">@${esc(tg)}</a>`]);
   if(ig)rows.push(["إنستغرام",`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`]);
   const n=cnt();
   $("#app").innerHTML=`
