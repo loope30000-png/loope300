@@ -82,6 +82,30 @@ body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 @keyframes wBar{to{width:100%}}
 @keyframes appIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#welcome,#welcome *,#welcome::after{animation:none!important}}
+#ofx{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--onmain);background:radial-gradient(110% 70% at 50% 40%,color-mix(in srgb,var(--accent) 22%,var(--main)) 0%,var(--main) 65%);overflow:hidden;animation:wIn .35s ease both;pointer-events:none}
+#ofx.out{opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .55s ease}
+#ofx .stage{position:relative;width:min(70vw,270px);aspect-ratio:1}
+#ofx .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:ofxRing 2.2s .1s ease-out infinite}
+#ofx .ring+.ring{animation-delay:1.1s}
+#ofx .fx{position:absolute;inset:8%;width:84%;height:84%;overflow:visible}
+#ofx .cupline{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;animation:ofxDraw 1.2s .2s ease forwards}
+#ofx .liq{fill:var(--accent);opacity:.92;transform:translateY(34px);animation:ofxFill 1.5s .6s cubic-bezier(.45,0,.25,1) forwards}
+#ofx .stm{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;opacity:0;animation:ofxSteam 2.4s 2s ease-in-out infinite}
+#ofx .stm:nth-of-type(2){animation-delay:2.4s}
+#ofx .stm:nth-of-type(3){animation-delay:2.8s}
+#ofx .bean{position:absolute;left:50%;top:50%;margin:-10px 0 0 -7px;width:15px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));box-shadow:inset -2px -3px 0 rgba(0,0,0,.18);opacity:0;animation:ofxBean 1.6s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
+#ofx .bean:after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:2px;margin-left:-1px;background:rgba(0,0,0,.25);border-radius:2px}
+#ofx .txt{text-align:center;display:flex;flex-direction:column;gap:6px}
+#ofx .t1{font-family:var(--fh);font-weight:700;font-size:clamp(24px,7vw,34px);line-height:1.3;opacity:0;filter:blur(6px);animation:ofxIn .8s 2.1s ease forwards}
+#ofx .t2{font-size:clamp(14px,4vw,17px);color:var(--accent);letter-spacing:.2px;opacity:0;filter:blur(4px);animation:ofxIn .8s 2.45s ease forwards}
+#ofx .bar{position:absolute;bottom:0;left:0;height:3px;width:0;background:var(--accent);animation:wBar 3s linear forwards}
+@keyframes ofxRing{0%{transform:scale(.7);opacity:.6}100%{transform:scale(1.25);opacity:0}}
+@keyframes ofxDraw{to{stroke-dashoffset:0}}
+@keyframes ofxFill{to{transform:translateY(0)}}
+@keyframes ofxSteam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes ofxBean{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4)}60%{opacity:1}100%{opacity:.95;transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r) + 140deg)) scale(1)}}
+@keyframes ofxIn{to{opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){#ofx *,#ofx{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}#ofx .liq{transform:none}}
 .cats{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
 .cats button{white-space:nowrap;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--text);font-size:15px}
@@ -597,6 +621,7 @@ const act = {
       myIds.unshift(id);sv("ps_my",myIds);watch(id);
       cart={};sv("ps_cart",cart);
       notifyOwner(o);
+      orderFx();
       const wa=String(S.whatsapp||"").replace(/\D/g,"");
       const txt=`طلب جديد من ${o.name}\n${o.type}${o.table?" - طاولة "+o.table:""}\n`+o.items.map(i=>`${i.qty}× ${i.name}`).join("\n")+`\nالإجمالي: ${o.total} ${S.currency}${o.notes?"\nملاحظات: "+o.notes:""}`;
       ui.thanks={wa:(S.waOrder&&wa)?`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`:""};
@@ -668,6 +693,24 @@ function watch(id){
 }
 myIds.forEach(watch);
 
+function orderFx(){
+  try{
+    const d=document.createElement("div");d.id="ofx";
+    const beans=[[-170,-90,"-92px","-44px",-20,"0s"],[170,-100,"90px","-50px",25,".15s"],[-175,60,"-96px","30px",15,".3s"],[175,70,"98px","36px",-30,".45s"],[0,-175,"0px","-102px",10,".6s"]]
+      .map(([x,y,tx,ty,r,dl])=>`<i class="bean" style="--x:${x}px;--y:${y}px;--tx:${tx};--ty:${ty};--r:${r}deg;--d:${dl}"></i>`).join("");
+    d.innerHTML=`<div class="stage"><i class="ring"></i><i class="ring"></i>${beans}<svg class="fx" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="stm" d="M38 24c-4 4 4 7 0 12"/><path class="stm" d="M50 20c-4 4 4 7 0 12"/><path class="stm" d="M62 24c-4 4 4 7 0 12"/>
+      <clipPath id="ofxclip"><path d="M24 44h44v16c0 13-9.800 22-22 22S24 73 24 60z"/></clipPath>
+      <path class="liq" clip-path="url(#ofxclip)" d="M0 44h100v60H0z"/>
+      <path class="cupline" d="M24 44h44v16c0 13-9.800 22-22 22S24 73 24 60z"/>
+      <path class="cupline" style="animation-delay:.35s" d="M68 50h4.500a8 8 0 0 1 0 16H67"/>
+      <path class="cupline" style="animation-delay:.5s" d="M16 86h60"/></svg></div>
+      <div class="txt"><div class="t1">طلبك وصل ☕</div><div class="t2">جاري تحضيره بكل حب</div></div><div class="bar"></div>`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.classList.add("out"),2900);
+    setTimeout(()=>d.remove(),3500);
+  }catch{}
+}
 function notifyOwner(o){
   const t=String(S.ntfyTopic||"").trim().replace(/[^A-Za-z0-9_-]/g,"");
   if(!t||DEMO)return;
