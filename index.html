@@ -9,6 +9,8 @@
 <meta name="description" content="هنا تصنع القهوة بكل حب وتقدم بكل شغف">
 <meta property="og:site_name" content="LOOPE">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://loope30000-png.github.io/loope300/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="LOOPE">
 <style>
 :root{--main:#2f4a22;--onmain:#f2f6e8;--accent:#a8c97f;--onaccent:#1f2a17;--hi:#a5486b;--bg:#f2f6e8;--card:#fff;--text:#1f2a17;--muted:#667460;--line:rgba(31,42,23,.16);--r:16px;--fh:'Reem Kufi',system-ui,sans-serif;--fb:'Tajawal',system-ui,sans-serif;--hero:none}
@@ -35,7 +37,10 @@ a{color:inherit}
 /* الغلاف */
 .hero{background:var(--main);color:var(--onmain);position:relative;overflow:hidden;isolation:isolate}
 .hero.img::before{content:"";position:absolute;inset:0;background:var(--hero) center/cover;z-index:-2}
-.hero.img::after{content:"";position:absolute;inset:0;background:var(--main);opacity:.74;z-index:-1}
+.hero.img::after{content:"";position:absolute;inset:0;background:var(--main);opacity:var(--herodim,.74);z-index:-1}
+.hero.bare h1,.hero.bare .tag,.hero.bare .txt{display:none}
+.hero.bare .wrap{min-height:64vh;display:flex;flex-direction:column;justify-content:flex-end}
+.hero.bare .pill{background:var(--main);color:var(--onmain)}
 .kernel{position:absolute;left:-70px;top:50%;width:330px;height:430px;margin-top:-215px;border-radius:50%;background:radial-gradient(ellipse at 35% 28%,#e3f0c8 0,var(--accent) 42%,rgba(0,0,0,.22) 150%);transform:rotate(-24deg);opacity:.92;z-index:-1}
 .kernel::after{content:"";position:absolute;left:50%;top:7%;bottom:7%;width:3px;border-radius:3px;background:rgba(0,0,0,.2);transform:rotate(5deg)}
 .hero .wrap{padding-top:64px;padding-bottom:76px}
@@ -184,7 +189,7 @@ const DEMO = firebaseConfig.apiKey === "YOUR_API_KEY";
 /* ---------- القيم الافتراضية (كلها تتعدل من لوحة الإعدادات) ---------- */
 const DEFAULTS = {
   name:"فيستاشيون", tagline:"قهوة مختصة بنكهة الفستق", heroText:"نحمّص، نطحن، ونقدّم لك كوب اليوم طازجاً.",
-  logoEmoji:"🌿", logoImg:"", heroImg:"",
+  logoEmoji:"🌿", logoImg:"", heroImg:"", heroDim:74, heroHide:false,
   main:"#2f4a22", accent:"#a8c97f", hi:"#a5486b", bg:"#f2f6e8", text:"#1f2a17",
   font:"kufi", radius:16, dark:false,
   phone:"", whatsapp:"", address:"", mapLink:"", hours:"يومياً من 8 صباحاً إلى 12 منتصف الليل", instagram:"", telegram:"",
@@ -222,6 +227,8 @@ const F_LOOK = [
   {k:"logoEmoji",l:"إيموجي الشعار (يظهر إذا ما رفعت صورة)",t:"text"},
   {k:"logoImg",l:"صورة الشعار",t:"image",max:320},
   {k:"heroImg",l:"صورة الغلاف (اختياري)",t:"image",max:1200},
+  {k:"heroDim",l:"تعتيم صورة الغلاف (0 = الصورة واضحة كاملة)",t:"select",o:[[0,"بدون تعتيم (الصورة كاملة)"],[30,"خفيف"],[55,"متوسط"],[74,"قوي (الافتراضي)"]]},
+  {k:"heroHide",l:"إخفاء الاسم والنص فوق الغلاف (استخدمها لو الصورة فيها الاسم)",t:"check"},
   {k:"main",l:"اللون الرئيسي (الشريط والخلفية الغامقة)",t:"color"},
   {k:"accent",l:"لون الفستق (الاسم والأزرار)",t:"color"},
   {k:"hi",l:"لون الشارات",t:"color"},
@@ -356,6 +363,7 @@ function applyTheme(){
   r.setProperty("--line",d?"rgba(233,239,228,.16)":"rgba(31,42,23,.16)");
   r.setProperty("--r",(parseInt(S.radius)||0)+"px");
   r.setProperty("--fh",`'${f.h}',system-ui,sans-serif`); r.setProperty("--fb",`'${f.b}',system-ui,sans-serif`);
+  {const hd=(S.heroDim===undefined||S.heroDim===""||isNaN(+S.heroDim))?74:+S.heroDim;r.setProperty("--herodim",hd/100)}
   r.setProperty("--hero",S.heroImg?`url("${String(S.heroImg).replace(/"/g,"%22")}")`:"none");
   document.body.classList.toggle("dark",d);
   document.title=S.name;
@@ -385,7 +393,7 @@ function renderSite(){
     <button class="ib" data-a="openOrders" aria-label="طلباتي">🧾<span>طلباتي</span></button>
     <button class="ib" data-a="openCart" aria-label="السلة">🛒<span>السلة</span>${n?`<b>${n}</b>`:""}</button>
   </div></header>
-  <section class="hero${S.heroImg?" img":""}"><div class="kernel"></div><div class="wrap">
+  <section class="hero${S.heroImg?" img":""}${S.heroImg&&S.heroHide?" bare":""}"><div class="kernel"></div><div class="wrap">
     <h1>${esc(S.name)}</h1>
     <p class="tag">${esc(S.tagline)}</p>
     ${S.heroText?`<p class="txt">${esc(S.heroText)}</p>`:""}
