@@ -63,23 +63,25 @@ a{color:inherit}
 /* المنيو */
 body.hasbg::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--bgimg) center/cover no-repeat}
 body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:var(--bgop,.85);pointer-events:none}
-#welcome{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--main) center/cover no-repeat;color:var(--onmain);text-align:center;padding:24px;transition:opacity .6s ease;cursor:pointer}
-#welcome.out{opacity:0;pointer-events:none}
-#welcome{animation:wIn .5s ease both}
-#welcome>:not(.wt){animation:wUp2 .9s .15s ease both}
-#welcome>:not(.wt):nth-child(2){animation-delay:.3s}
-#welcome>:not(.wt):nth-child(3){animation-delay:.45s}
-#welcome .wt{animation:wUp .9s .4s ease both}
-#welcome::after{content:"";position:absolute;right:0;bottom:0;height:3px;background:var(--accent);width:0;animation:wBar 2.6s linear forwards}
+#welcome{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--onmain);cursor:pointer;overflow:hidden;background:var(--main);background:radial-gradient(120% 80% at 50% 38%,color-mix(in srgb,var(--accent) 24%,var(--main)) 0%,var(--main) 64%);animation:wIn .45s ease both}
+#welcome.wimg{color:#fff;background:linear-gradient(rgba(0,0,0,.52),rgba(0,0,0,.62)),var(--wimg) center/cover no-repeat}
+#welcome.out{opacity:0;transform:scale(1.06);pointer-events:none;transition:opacity .7s ease,transform .7s ease}
+#welcome .wbox{display:flex;align-items:center;gap:16px;max-width:94%;animation:wUp2 .9s .2s ease both}
+#welcome .wtxt{display:flex;flex-direction:column;gap:8px;text-align:right}
+#welcome .w1{font-family:var(--fh);font-weight:700;font-size:clamp(26px,7.6vw,48px);line-height:1.3;text-shadow:0 2px 14px rgba(0,0,0,.18)}
+#welcome .w2{font-family:var(--fb);font-weight:500;font-size:clamp(16px,4.5vw,23px);line-height:1.5;color:var(--accent)}
+#welcome .wline{width:58px;height:3px;border-radius:3px;background:var(--accent)}
+#welcome .wcup{flex:none;width:clamp(68px,19vw,96px);height:auto;color:var(--accent);filter:drop-shadow(0 4px 12px rgba(0,0,0,.2))}
+#welcome .wcup .st{animation:wSteam 2.3s ease-in-out infinite;transform-box:fill-box}
+#welcome .wcup .st2{animation-delay:.5s}
+#welcome .wcup .st3{animation-delay:1s}
+#welcome::after{content:"";position:absolute;right:0;bottom:0;height:3px;background:var(--accent);width:0;animation:wBar 2.8s linear forwards}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
-@keyframes wUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes wUp2{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes wUp2{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes wSteam{0%{opacity:0;transform:translateY(7px)}45%{opacity:.95}100%{opacity:0;transform:translateY(-9px)}}
 @keyframes wBar{to{width:100%}}
+@keyframes appIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#welcome,#welcome *,#welcome::after{animation:none!important}}
-#welcome h1{font-family:var(--fh);font-size:clamp(48px,14vw,120px);color:var(--accent);line-height:1.1}
-#welcome .logo{width:96px;height:96px}
-#welcome .logoe{font-size:64px}
-#welcome .wt{position:absolute;bottom:5%;left:0;right:0;margin:0 auto;width:max-content;max-width:90%;font-family:var(--fh);font-size:19px;background:var(--main);color:var(--onmain);padding:10px 22px;border-radius:24px;line-height:1.6}
 .cats{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
 .cats button{white-space:nowrap;padding:7px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--text);font-size:15px}
@@ -497,15 +499,19 @@ function renderModal(){
   m.querySelector(".sheet").scrollTop=top;
 }
 function showWelcome(){
-  try{if(location.hash==="#admin"||sessionStorage.getItem("ps_w"))return;sessionStorage.setItem("ps_w","1")}catch{}
-  if(S.welcomeOn===false||S.welcomeOn==="false")return;
-  const img=S.welcomeImg||S.heroImg, w=document.createElement("div");w.id="welcome";
-  const logo=S.logoImg?`<img class="logo" src="${esc(S.logoImg)}" alt="">`:`<span class="logoe">${esc(S.logoEmoji)}</span>`;
-  if(img)w.style.backgroundImage=`url("${String(img).replace(/"/g,"%22")}")`;
-  w.innerHTML=(img?"":`${logo}<h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p>`)+(S.welcomeText?`<div class="wt">${esc(S.welcomeText)}</div>`:"");
+  if(location.hash==="#admin"||S.welcomeOn===false||S.welcomeOn==="false")return;
+  const w=document.createElement("div");w.id="welcome";
+  const txt=String(S.welcomeText||"").trim()||("أهلاً بك في "+(S.name||""));
+  const parts=txt.split(/\.{2,}|…|\n/).map(x=>x.trim()).filter(Boolean);
+  const l1=parts[0]||txt, l2=parts.slice(1).join(" ");
+  if(S.welcomeImg){w.classList.add("wimg");w.style.setProperty("--wimg",`url("${String(S.welcomeImg).replace(/"/g,"%22")}")`)}
+  const cup='<svg class="wcup" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="st st1" d="M24 8c-3.500 3.500 3.500 5.500 0 10"/><path class="st st2" d="M32 5c-3.500 3.500 3.500 5.500 0 11"/><path class="st st3" d="M40 8c-3.500 3.500 3.500 5.500 0 10"/><path d="M11 26h35v11c0 9.500-7.500 16-17.500 16S11 46.500 11 37z"/><path d="M46 30h3.500a6 6 0 0 1 0 13H45"/><path d="M8 58h42"/></svg>';
+  w.innerHTML=`<div class="wbox"><div class="wtxt"><div class="w1">${esc(l1)}</div>${l2?`<div class="w2">${esc(l2)}</div>`:""}<div class="wline"></div></div>${cup}</div>`;
   document.body.appendChild(w);
-  const close=()=>{if(!w.isConnected||w.classList.contains("out"))return;w.classList.add("out");setTimeout(()=>w.remove(),700)};
-  w.addEventListener("click",close);setTimeout(close,2600);
+  const close=()=>{if(!w.isConnected||w.classList.contains("out"))return;w.classList.add("out");
+    const a=document.getElementById("app");if(a)a.style.animation="appIn .9s ease both";
+    setTimeout(()=>w.remove(),750)};
+  w.addEventListener("click",close);setTimeout(close,2900);
 }
 let welcomed=false;
 let loaded={s:false,m:false};
